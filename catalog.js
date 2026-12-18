@@ -1,5 +1,5 @@
-// Live-synced from Paku Shopify G17.
-window.WP_STOCK_AT = "2026-12-18T23:40:18.268Z";
+// Live-synced from Paku Shopify G17 (includes Wafer Passport Headless bundle variant GIDs).
+window.WP_STOCK_AT = "2026-12-18T23:53:31.164Z";
 window.WP_CATALOG = [
  {
   "sku": "TS1097",
@@ -18,8 +18,8 @@ window.WP_CATALOG = [
   "pieceAvailable": null,
   "pieces": 9,
   "weight": null,
-  "variantId": "47337259630749",
-  "wpPackVariantGid": null,
+  "variantId": "68430651719740",
+  "wpPackVariantGid": "gid://shopify/ProductVariant/68430651719740",
   "wpPieceVariantGid": null,
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/8a80a6605a803739b1bc6d5666b76467_757x757_a913aba3-15a4-4061-bc2d-9fbaca63fd31.png?v=1796153511",
@@ -47,8 +47,8 @@ window.WP_CATALOG = [
   "pieceAvailable": null,
   "pieces": 10,
   "weight": "104.4g",
-  "variantId": "46979527245981",
-  "wpPackVariantGid": null,
+  "variantId": "68430656405564",
+  "wpPackVariantGid": "gid://shopify/ProductVariant/68430656405564",
   "wpPieceVariantGid": null,
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/nestle-kitkat-salted-caramel-10pc..jpg?v=1796153508",
@@ -74,8 +74,8 @@ window.WP_CATALOG = [
   "pieceAvailable": null,
   "pieces": 10,
   "weight": null,
-  "variantId": "46979522003101",
-  "wpPackVariantGid": null,
+  "variantId": "68430656372796",
+  "wpPackVariantGid": "gid://shopify/ProductVariant/68430656372796",
   "wpPieceVariantGid": null,
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/TS899-front.jpg?v=1796929902",
@@ -102,8 +102,8 @@ window.WP_CATALOG = [
   "pieceAvailable": null,
   "pieces": 10,
   "weight": "113g",
-  "variantId": "47482847101085",
-  "wpPackVariantGid": null,
+  "variantId": "68430656471100",
+  "wpPackVariantGid": "gid://shopify/ProductVariant/68430656471100",
   "wpPieceVariantGid": null,
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/TS911-front.jpg?v=1796929909",
@@ -131,8 +131,8 @@ window.WP_CATALOG = [
   "pieceAvailable": null,
   "pieces": 9,
   "weight": null,
-  "variantId": "68124497575996",
-  "wpPackVariantGid": null,
+  "variantId": "68430656503868",
+  "wpPackVariantGid": "gid://shopify/ProductVariant/68430656503868",
   "wpPieceVariantGid": null,
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/4158-454-63df5b843eb638a9a57a0666451b85a3-3238x2343.jpg?v=1796153402",
@@ -159,8 +159,8 @@ window.WP_CATALOG = [
   "pieceAvailable": null,
   "pieces": 11,
   "weight": "127.6g",
-  "variantId": "47404200362141",
-  "wpPackVariantGid": null,
+  "variantId": "68430656536636",
+  "wpPackVariantGid": "gid://shopify/ProductVariant/68430656536636",
   "wpPieceVariantGid": null,
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/51icsFdRgFL.jpg?v=1796153402",
@@ -186,8 +186,8 @@ window.WP_CATALOG = [
   "pieceAvailable": null,
   "pieces": 9,
   "weight": "104.4g",
-  "variantId": "46979536519325",
-  "wpPackVariantGid": null,
+  "variantId": "68430656569404",
+  "wpPackVariantGid": "gid://shopify/ProductVariant/68430656569404",
   "wpPieceVariantGid": null,
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/nestle-kitkat-ito-en-matcha-chocolate-104g-front.jpg?v=1795926069",
