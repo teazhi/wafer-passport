@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://teazhi.github.io/wafer-passport/sitemap.xml
