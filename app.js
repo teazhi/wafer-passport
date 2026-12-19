@@ -23,6 +23,10 @@
   const PIECE = 199;        // $1.99 per individual ~2-inch mini piece
   const MIX_N = 15;         // 15+ pieces unlocks Free US shipping (no discounts)
   const MIX_OFF = 0;        // no percentage discount
+  const MYSTERY_SKU = "EW-MYSTERY-15";
+  const MYSTERY_PIECES = 15;
+  const MYSTERY_PRICE = 2985; // $29.85 per 15-Piece Exotic Mystery Bag
+  const MYSTERY_MAX = 10;
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -41,12 +45,18 @@
   const miniPhoto = p => MINI_IMAGES[p.sku] || p.images[0];
 
   function canAdd(sku) {
+    if (sku === MYSTERY_SKU) return qty(MYSTERY_SKU) < MYSTERY_MAX;
     const p = BY.get(sku);
     return Boolean(p && p.available > 0 && qty(sku) + 1 <= cap(p));
   }
 
   function clampBagToStock() {
     for (const sku of Object.keys(bag)) {
+      if (sku === MYSTERY_SKU) {
+        if (bag[sku] > MYSTERY_MAX) bag[sku] = MYSTERY_MAX;
+        if (bag[sku] <= 0) delete bag[sku];
+        continue;
+      }
       const p = BY.get(sku);
       if (!p || p.available <= 0) { delete bag[sku]; continue; }
       if (bag[sku] > cap(p)) bag[sku] = cap(p);
@@ -57,10 +67,13 @@
   clampBagToStock();
 
   const lines = () => Object.entries(bag)
-    .map(([sku, q]) => ({ sku, q, p: BY.get(sku) }))
+    .map(([sku, q]) => sku === MYSTERY_SKU
+      ? { sku, q, isMystery: true, p: { sku: MYSTERY_SKU, name: "15-Piece Exotic Mystery Bag", wpPieceVariantGid: (window.WP_CONFIG && window.WP_CONFIG.mysteryVariantGid) || "gid://shopify/ProductVariant/68434389598268" } }
+      : { sku, q, isMystery: false, p: BY.get(sku) }
+    )
     .filter(l => l.p && l.q > 0);
-  const pieceCount = () => lines().reduce((a, l) => a + l.q, 0);
-  const subtotal = () => pieceCount() * PIECE;
+  const pieceCount = () => lines().reduce((a, l) => a + (l.isMystery ? l.q * MYSTERY_PIECES : l.q), 0);
+  const subtotal = () => lines().reduce((a, l) => a + (l.isMystery ? l.q * MYSTERY_PRICE : l.q * PIECE), 0);
   const discount = () => { const n = pieceCount(); return n >= MIX_N ? Math.round(n * PIECE * MIX_OFF) : 0; };
   const netTotal = () => Math.max(0, subtotal() - discount());
   const freeShipping = () => pieceCount() >= MIX_N;
@@ -265,7 +278,20 @@
     if (ul && empty) {
       empty.hidden = ls.length > 0;
       ul.hidden = ls.length === 0;
-      ul.innerHTML = ls.map(l => `
+      ul.innerHTML = ls.map(l => l.isMystery ? `
+        <li class="bag-line bag-line--mystery">
+          <div class="bag-line__mystery-icon" aria-hidden="true" style="width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#c9342a,#8c1d18);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;letter-spacing:-0.02em;flex-shrink:0;">?</div>
+          <div>
+            <div class="bag-line__name">15-Piece Exotic Mystery Bag</div>
+            <div class="bag-line__kind">15 assorted ~2" mini pieces · Surprise mix · $29.85</div>
+          </div>
+          <div class="bag-line__ctrl">
+            <button type="button" data-dec="${MYSTERY_SKU}" aria-label="Decrease">−</button>
+            <span>${l.q}</span>
+            <button type="button" data-add="${MYSTERY_SKU}" aria-label="Increase" ${canAdd(MYSTERY_SKU) ? "" : "disabled"}>+</button>
+          </div>
+        </li>
+      ` : `
         <li class="bag-line">
           <img src="${miniPhoto(l.p)}" alt="${esc(l.p.name)}">
           <div>
@@ -303,6 +329,7 @@
   }
 
   function addPiece(sku) {
+    if (sku === MYSTERY_SKU) { addMysteryBox(); return; }
     if (!canAdd(sku)) { showToast("Max available stock in bag"); return; }
     bag[sku] = (bag[sku] || 0) + 1;
     const p = BY.get(sku);
@@ -318,27 +345,15 @@
   }
 
   function addMysteryBox() {
-    const inStock = CAT.filter(p => p.available > 0);
-    if (!inStock.length) return;
-    let added = 0;
-    let i = 0;
-    while (added < MIX_N && i < 200) {
-      const p = inStock[i % inStock.length];
-      i++;
-      if (canAdd(p.sku)) {
-        bag[p.sku] = (bag[p.sku] || 0) + 1;
-        added++;
-      }
-    }
-    if (added > 0) {
-      track("AddToCart", null, added, {
-        content_ids: inStock.map(p => p.sku + "-PIECE"),
-        value: Math.round(added * PIECE * (1 - MIX_OFF)) / 100,
-        num_items: added,
-      });
-      refreshAll();
-      showToast("15-Piece Mystery Bag added — FREE US Shipping unlocked!");
-    }
+    if (!canAdd(MYSTERY_SKU)) { showToast("Max Mystery Bags in bag"); return; }
+    bag[MYSTERY_SKU] = (bag[MYSTERY_SKU] || 0) + 1;
+    track("AddToCart", null, MYSTERY_PIECES, {
+      content_ids: [MYSTERY_SKU],
+      value: MYSTERY_PRICE / 100,
+      num_items: MYSTERY_PIECES,
+    });
+    refreshAll();
+    showToast("15-Piece Mystery Bag added — FREE US Shipping unlocked!");
   }
 
   function openBag() {
@@ -389,7 +404,7 @@
     if (alertBox) { alertBox.hidden = true; alertBox.textContent = ""; }
 
     const eventId = track("InitiateCheckout", null, pieceCount(), {
-      content_ids: ls.map(l => l.sku + "-PIECE"),
+      content_ids: ls.map(l => l.isMystery ? MYSTERY_SKU : l.sku + "-PIECE"),
       value: netTotal() / 100,
       num_items: pieceCount(),
     });
@@ -431,8 +446,8 @@
         }
 
         const attrs = [
-          { key: "source", value: "wafer-passport" },
-          { key: "brand", value: "snap-exotics" },
+          { key: "source", value: "exotic-wafers" },
+          { key: "brand", value: "exotic-wafers" },
           ...(attribution.fbp ? [{ key: "wp_fbp", value: attribution.fbp }] : []),
           ...(attribution.fbc ? [{ key: "wp_fbc", value: attribution.fbc }] : []),
           ...(attribution.eventId ? [{ key: "wp_event_id", value: attribution.eventId }] : []),

@@ -5,5 +5,6 @@ window.WP_CONFIG = {
   apiVersion: "2025-10",
   storefrontToken: "b35a980648d38e3c20ff95160ca8b460",
   metaPixelId: "1166136236064052",
-  siteUrl: "https://teazhi.github.io/wafer-passport",
+  siteUrl: "https://exoticwafers.com",
+  mysteryVariantGid: "gid://shopify/ProductVariant/68434389598268",
 };

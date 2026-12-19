@@ -20,7 +20,7 @@ window.WP_CATALOG = [
   "weight": null,
   "variantId": "68430651719740",
   "wpPackVariantGid": "gid://shopify/ProductVariant/68430651719740",
-  "wpPieceVariantGid": null,
+  "wpPieceVariantGid": "gid://shopify/ProductVariant/68430652014652",
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/8a80a6605a803739b1bc6d5666b76467_757x757_a913aba3-15a4-4061-bc2d-9fbaca63fd31.png?v=1796153511",
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/a26ec9bc168b050e5b2e5734e668b82b_757x757_641954a0-6a4e-4d9f-94d3-03cd0955261d.png?v=1761199870",
@@ -49,7 +49,7 @@ window.WP_CATALOG = [
   "weight": "104.4g",
   "variantId": "68430656405564",
   "wpPackVariantGid": "gid://shopify/ProductVariant/68430656405564",
-  "wpPieceVariantGid": null,
+  "wpPieceVariantGid": "gid://shopify/ProductVariant/68430652080188",
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/nestle-kitkat-salted-caramel-10pc..jpg?v=1796153508",
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/nestle-kitkat-salted-caramel-mini..jpg?v=1764835225"
@@ -76,7 +76,7 @@ window.WP_CATALOG = [
   "weight": null,
   "variantId": "68430656372796",
   "wpPackVariantGid": "gid://shopify/ProductVariant/68430656372796",
-  "wpPieceVariantGid": null,
+  "wpPieceVariantGid": "gid://shopify/ProductVariant/68430652047420",
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/TS899-front.jpg?v=1796929902",
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/7_b9ffeaae-255e-44e6-a62b-c9f3a5867ab4.png?v=1796153508",
@@ -104,7 +104,7 @@ window.WP_CATALOG = [
   "weight": "113g",
   "variantId": "68430656471100",
   "wpPackVariantGid": "gid://shopify/ProductVariant/68430656471100",
-  "wpPieceVariantGid": null,
+  "wpPieceVariantGid": "gid://shopify/ProductVariant/68430652112956",
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/TS911-front.jpg?v=1796929909",
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/WXJ3049_3L1.jpg?v=1796153511",
@@ -133,7 +133,7 @@ window.WP_CATALOG = [
   "weight": null,
   "variantId": "68430656503868",
   "wpPackVariantGid": "gid://shopify/ProductVariant/68430656503868",
-  "wpPieceVariantGid": null,
+  "wpPieceVariantGid": "gid://shopify/ProductVariant/68430652211260",
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/4158-454-63df5b843eb638a9a57a0666451b85a3-3238x2343.jpg?v=1796153402",
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/4158-454-2c6532d7380b973d8d7e4540f0880222-3238x2343.jpg?v=1795619753",
@@ -161,7 +161,7 @@ window.WP_CATALOG = [
   "weight": "127.6g",
   "variantId": "68430656536636",
   "wpPackVariantGid": "gid://shopify/ProductVariant/68430656536636",
-  "wpPieceVariantGid": null,
+  "wpPieceVariantGid": "gid://shopify/ProductVariant/68430652244028",
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/51icsFdRgFL.jpg?v=1796153402",
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/4902201183093_2_800x_7f7eee72-46ba-48c0-9055-5eae245b3c6a.jpg?v=1794458352"
@@ -188,7 +188,7 @@ window.WP_CATALOG = [
   "weight": "104.4g",
   "variantId": "68430656569404",
   "wpPackVariantGid": "gid://shopify/ProductVariant/68430656569404",
-  "wpPieceVariantGid": null,
+  "wpPieceVariantGid": "gid://shopify/ProductVariant/68430652276796",
   "images": [
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/nestle-kitkat-ito-en-matcha-chocolate-104g-front.jpg?v=1795926069",
    "https://cdn.shopify.com/s/files/1/0655/0395/3053/files/61GVmwFwY8L.jpg?v=1795926069"
