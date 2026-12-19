@@ -180,7 +180,7 @@ a { color: inherit; }
 
 .shop { padding: 6px 0 40px; }
 
-/* Featured 25-Piece Mystery Box */
+/* Featured 25-Piece Mystery Bag */
 .mystery-card {
   background: var(--surface);
   border: 2px solid var(--red);
@@ -287,21 +287,35 @@ a { color: inherit; }
   box-shadow: var(--shadow);
 }
 .mix-bar__info { flex: 1 1 320px; }
-.mix-bar__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; }
-.mix-bar__row h2 { margin: 0; font-family: var(--font-display); font-size: 19px; }
-.mix-bar__info p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+.mix-bar__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.mix-bar__row h2 { margin: 0; font-family: var(--font-display); font-size: 20px; }
+.mix-bar__info p { margin: 0 0 12px; font-size: 14.5px; color: var(--ink); }
 .piece-badge {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
   background: var(--red-soft);
   color: var(--red);
 }
 .piece-badge.is-full { background: var(--green-soft); color: var(--green); }
-.progress { height: 7px; border-radius: 999px; background: #efeae4; overflow: hidden; }
+.progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+.progress { height: 10px; border-radius: 999px; background: #e9e2da; overflow: hidden; }
 .progress__fill { height: 100%; width: 0%; background: var(--red); border-radius: 999px; transition: width .2s ease; }
+.progress__meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.progress__meta strong { color: var(--ink); }
 .mix-bar.is-full .progress__fill { background: var(--green); }
+.btn--clear {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn--clear:hover { border-color: var(--ink); color: var(--ink); }
 
 /* Product Grid */
 .grid {

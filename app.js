@@ -21,8 +21,8 @@
   };
 
   const PIECE = 199;        // $1.99 per individual ~2-inch mini piece
-  const MIX_N = 25;         // 25+ pieces unlocks 10% off + Free US shipping
-  const MIX_OFF = 0.10;     // 10% off
+  const MIX_N = 15;         // 15+ pieces unlocks Free US shipping (no discounts)
+  const MIX_OFF = 0;        // no percentage discount
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -202,18 +202,20 @@
     if (banner) banner.classList.toggle("is-full", full);
     const badge = $("[data-mix-badge]");
     if (badge) {
-      badge.textContent = full ? "10% Off + Free Shipping Unlocked!" : `${n} / ${MIX_N} for 10% off + Free Shipping`;
       badge.classList.toggle("is-full", full);
+      badge.textContent = full
+        ? `${n} pieces · FREE US SHIPPING UNLOCKED`
+        : `${n} of ${MIX_N} pieces in bag`;
     }
     const bar = $("[data-mix-bar]");
     if (bar) bar.style.width = Math.min(100, (n / MIX_N) * 100) + "%";
     const status = $("[data-mix-status]");
     if (status) {
-      status.textContent = n === 0
-        ? "Every piece is one individually wrapped ~2-inch (5 cm) mini bar. Add 25+ pieces to unlock 10% off + Free US Shipping."
+      status.innerHTML = n === 0
+        ? "Pick any flavors below. Reach <strong>15 pieces</strong> ($29.85) to unlock <strong>FREE US Shipping</strong>."
         : full
-          ? `${n} pieces in your bag — 10% off and Free US Shipping are unlocked!`
-          : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} to unlock 10% off + Free US Shipping.`;
+          ? `<strong>${n} pieces in your bag</strong> — <strong>FREE US Shipping</strong> is unlocked!`
+          : `Add <strong>${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"}</strong> below to unlock <strong>FREE US Shipping</strong>.`;
     }
     const clearBtn = $("[data-clear-mix]");
     if (clearBtn) clearBtn.hidden = n === 0;
@@ -240,8 +242,8 @@
       if (ds) {
         ds.classList.toggle("is-free", unlocked);
         ds.textContent = unlocked
-          ? "10% off + FREE US shipping unlocked!"
-          : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} for 10% off + Free US shipping`;
+          ? "FREE US shipping unlocked!"
+          : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} for FREE US shipping`;
       }
       const cta = $("[data-dock-cta]");
       if (cta) cta.textContent = `Checkout · ${money(net)}`;
@@ -252,8 +254,8 @@
     const mf = $("[data-meter-fill]");
     if (ml && mf) {
       ml.textContent = unlocked
-        ? `10% off (−${money(off)}) + FREE US shipping unlocked!`
-        : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} for 10% off + Free US shipping`;
+        ? "FREE US shipping unlocked!"
+        : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} for FREE US shipping`;
       mf.style.width = Math.min(100, (n / MIX_N) * 100) + "%";
     }
 
@@ -335,7 +337,7 @@
         num_items: added,
       });
       refreshAll();
-      showToast("25-Piece Mystery Box added — 10% off + Free Shipping!");
+      showToast("15-Piece Mystery Bag added — FREE US Shipping unlocked!");
     }
   }
 
