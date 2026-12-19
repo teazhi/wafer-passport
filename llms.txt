@@ -1,0 +1,33 @@
+# Exotic Wafers
+
+> Exotic Wafers is an independent US specialty candy retailer selling authentic imported Japanese Kit Kat mini pieces ($1.99 each) and the 15-Piece Exotic Mystery Bag ($29.85) with Free US Shipping on orders of 15 or more pieces.
+
+Last updated: 2026-12-19
+Website: https://exoticwafers.com/
+Support: support@exoticwafers.com
+
+## Core Offer & Pricing
+- Individual Japanese Kit Kat mini pieces: $1.99 each (~2-inch / 5 cm individually wrapped 2-finger mini bar).
+- 15-Piece Exotic Mystery Bag (SKU: EW-MYSTERY-15): $29.85 — 15 individually wrapped mini pieces across all 7 in-stock flavors, with Free US Shipping.
+- One-time purchase only (no subscription required).
+- Free US Shipping automatically applies on 15+ mini pieces ($29.85+); orders under 15 pieces ship within the US for $7.99–$8.49.
+- Ships from the US in 3–7 business days.
+
+## In-Stock Flavors (7 Available Now)
+- **Orange** (`TS1097-PIECE`) — $1.99 per 1 mini piece (Japan): Crisp wafer in orange-flavored chocolate. Bright and citrusy.
+- **Gold Salted Caramel** (`TS831-PIECE`) — $1.99 per 1 mini piece (Japan): A Gold Kit Kat from Nestlé Japan with a salted caramel coating.
+- **Koi Matcha** (`TS899-PIECE`) — $1.99 per 1 mini piece (Japan): Crisp wafer in rich matcha chocolate. Sweet, with a slight green tea bitterness.
+- **Strawberry** (`TS911-PIECE`) — $1.99 per 1 mini piece (Japan): Crisp wafer in creamy strawberry-flavored chocolate.
+- **New York Cheesecake** (`TS1291-PIECE`) — $1.99 per 1 mini piece (Japan): A limited Spider-Man edition: cream-cheese cream between crisp wafers, in a cheese-flavored white coating.
+- **Original** (`TS1178-PIECE`) — $1.99 per 1 mini piece (Japan): Nestlé Japan's classic: milk chocolate over crisp wafer layers.
+- **Matcha** (`TS832-PIECE`) — $1.99 per 1 mini piece (Japan): Light, crisp wafer with matcha chocolate and cocoa cream. Sweet but not heavy.
+
+## Allergens, Returns & Independence Notice
+- Allergens: Japanese Kit Kat mini wafers contain Milk, Wheat, and Soy (select flavors may contain tree nuts or sesame, or be made in a facility handling eggs and peanuts). Every order includes an English ingredient, nutrition, and allergen sheet.
+- Returns: Because candy is a food item, opened items cannot be returned. For damaged, missing, or incorrect orders, email support@exoticwafers.com within 7 days of delivery with a photo and order number.
+- Independence: Exotic Wafers is an independent specialty candy retailer selling authentic imported products. Not affiliated with or endorsed by Nestlé or The Hershey Company. Kit Kat® is a registered trademark of its respective owners.
+
+## Key URLs
+- Storefront & Build Your Own Bag: https://exoticwafers.com/
+- Shipping & FAQ: https://exoticwafers.com/#shipping
+- Sitemap: https://exoticwafers.com/sitemap.xml

@@ -118,6 +118,50 @@
     window.fbq("track", "PageView");
   }
 
+  function clarityTag(k, v) {
+    if (typeof window.clarity !== "function" || v == null) return;
+    const clean = String(v).replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[redacted]").slice(0, 250);
+    window.clarity("set", k, clean);
+  }
+  function clarityEvent(name) {
+    if (typeof window.clarity === "function") window.clarity("event", name);
+  }
+  function ga4Event(name, params = {}) {
+    if (typeof window.gtag === "function") window.gtag("event", name, params);
+  }
+
+  let firstPickSent = false;
+  let freeShipSent = false;
+  let cartDebounce = null;
+
+  function cartSummaryTags() {
+    const ls = lines();
+    const count = pieceCount();
+    const total = (netTotal() / 100).toFixed(2);
+    const items = ls.map(l => `${l.isMystery ? "mystery-15" : (l.p.handle || l.sku)}x${l.q}`).join(",").slice(0, 250);
+    return { count, total, items };
+  }
+
+  function scheduleCartUpdated() {
+    clearTimeout(cartDebounce);
+    cartDebounce = setTimeout(() => {
+      const s = cartSummaryTags();
+      clarityTag("cart_count", String(s.count));
+      clarityTag("cart_total", s.total);
+      clarityTag("cart_items", s.items || "empty");
+      clarityEvent("cart_updated");
+    }, 700);
+  }
+
+  function checkoutPath() {
+    const ls = lines();
+    const hasMystery = ls.some(l => l.isMystery);
+    const hasSingles = ls.some(l => !l.isMystery);
+    if (hasMystery && hasSingles) return "mixed";
+    if (hasMystery) return "mystery_bag";
+    return pieceCount() >= MIX_N ? "custom_15plus" : "under_15_paid_ship";
+  }
+
   function track(name, sku, n = 1, extra = {}) {
     const p = sku ? BY.get(sku) : null;
     const eventID = extra.eventID || makeEventId("se");
@@ -331,26 +375,75 @@
   function addPiece(sku) {
     if (sku === MYSTERY_SKU) { addMysteryBox(); return; }
     if (!canAdd(sku)) { showToast("Max available stock in bag"); return; }
+    const prevCount = pieceCount();
     bag[sku] = (bag[sku] || 0) + 1;
     const p = BY.get(sku);
+    const newCount = pieceCount();
+    const totalStr = (netTotal() / 100).toFixed(2);
     track("AddToCart", sku, 1);
+    clarityTag("flavor_handle", p ? (p.handle || sku) : sku);
+    clarityTag("piece_count", String(newCount));
+    clarityTag("cart_total", totalStr);
+    if (!firstPickSent) {
+      firstPickSent = true;
+      clarityEvent("first_pick");
+    }
+    clarityEvent("pick_add");
+    if (prevCount < MIX_N && newCount >= MIX_N && !freeShipSent) {
+      freeShipSent = true;
+      clarityEvent("free_shipping_unlocked");
+    }
+    scheduleCartUpdated();
+    ga4Event("add_to_cart", {
+      currency: "USD",
+      value: PIECE / 100,
+      items: [{ item_id: sku + "-PIECE", item_name: p ? p.name + " (1 mini piece)" : sku, price: PIECE / 100, quantity: 1 }],
+    });
     refreshAll();
     if (p) showToast(`Added ${p.name} (1 mini piece)`);
   }
 
   function decPiece(sku) {
     if (!bag[sku]) return;
+    const p = sku === MYSTERY_SKU ? null : BY.get(sku);
     if (--bag[sku] <= 0) delete bag[sku];
+    if (pieceCount() < MIX_N) freeShipSent = false;
+    clarityTag("flavor_handle", sku === MYSTERY_SKU ? "ew-mystery-15" : (p ? (p.handle || sku) : sku));
+    clarityTag("piece_count", String(pieceCount()));
+    clarityTag("cart_total", (netTotal() / 100).toFixed(2));
+    clarityEvent("pick_remove");
+    scheduleCartUpdated();
+    ga4Event("remove_from_cart", {
+      currency: "USD",
+      value: (sku === MYSTERY_SKU ? MYSTERY_PRICE : PIECE) / 100,
+      items: [{ item_id: sku === MYSTERY_SKU ? MYSTERY_SKU : sku + "-PIECE", item_name: sku === MYSTERY_SKU ? "15-Piece Exotic Mystery Bag" : (p ? p.name + " (1 mini piece)" : sku), price: (sku === MYSTERY_SKU ? MYSTERY_PRICE : PIECE) / 100, quantity: 1 }],
+    });
     refreshAll();
   }
 
   function addMysteryBox() {
     if (!canAdd(MYSTERY_SKU)) { showToast("Max Mystery Bags in bag"); return; }
+    const prevCount = pieceCount();
     bag[MYSTERY_SKU] = (bag[MYSTERY_SKU] || 0) + 1;
+    const newCount = pieceCount();
     track("AddToCart", null, MYSTERY_PIECES, {
       content_ids: [MYSTERY_SKU],
       value: MYSTERY_PRICE / 100,
       num_items: MYSTERY_PIECES,
+    });
+    clarityTag("flavor_handle", "ew-mystery-15");
+    clarityTag("piece_count", String(newCount));
+    clarityTag("cart_total", (netTotal() / 100).toFixed(2));
+    clarityEvent("mystery_bag_add");
+    if (prevCount < MIX_N && newCount >= MIX_N && !freeShipSent) {
+      freeShipSent = true;
+      clarityEvent("free_shipping_unlocked");
+    }
+    scheduleCartUpdated();
+    ga4Event("add_to_cart", {
+      currency: "USD",
+      value: MYSTERY_PRICE / 100,
+      items: [{ item_id: MYSTERY_SKU, item_name: "15-Piece Exotic Mystery Bag", price: MYSTERY_PRICE / 100, quantity: 1 }],
     });
     refreshAll();
     showToast("15-Piece Mystery Bag added — FREE US Shipping unlocked!");
@@ -374,6 +467,11 @@
     const p = BY.get(sku);
     if (!p) return;
     track("ViewContent", sku, 1);
+    ga4Event("view_item", {
+      currency: "USD",
+      value: PIECE / 100,
+      items: [{ item_id: sku + "-PIECE", item_name: p.name + " (1 mini piece)", price: PIECE / 100, quantity: 1 }],
+    });
     const out = p.available <= 0;
     const body = $("[data-modal-body]");
     body.innerHTML = `
@@ -407,6 +505,23 @@
       content_ids: ls.map(l => l.isMystery ? MYSTERY_SKU : l.sku + "-PIECE"),
       value: netTotal() / 100,
       num_items: pieceCount(),
+    });
+    const cs = cartSummaryTags();
+    const path = checkoutPath();
+    clarityTag("checkout_path", path);
+    clarityTag("cart_count", String(cs.count));
+    clarityTag("cart_total", cs.total);
+    clarityTag("cart_items", cs.items || "empty");
+    clarityEvent("checkout_click");
+    ga4Event("begin_checkout", {
+      currency: "USD",
+      value: netTotal() / 100,
+      items: ls.map(l => ({
+        item_id: l.isMystery ? MYSTERY_SKU : l.sku + "-PIECE",
+        item_name: l.isMystery ? "15-Piece Exotic Mystery Bag" : `${l.p.name} (1 mini piece)`,
+        price: (l.isMystery ? MYSTERY_PRICE : PIECE) / 100,
+        quantity: l.q,
+      })),
     });
 
     if (coBtn) coBtn.dataset.busy = "1";
@@ -469,7 +584,11 @@
         });
         const sfData = await sfRes.json();
         const url = sfData?.data?.cartCreate?.cart?.checkoutUrl;
-        if (url) { location.href = url; return; }
+        if (url) {
+          await new Promise(r => setTimeout(r, 120));
+          location.href = url;
+          return;
+        }
       }
 
       openBag();
