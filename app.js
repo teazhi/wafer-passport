@@ -9,66 +9,67 @@
     metaPixelId: window.WP_META_PIXEL_ID || null,
   };
 
-  // Studio photos of individual ~2-inch Japanese mini bars + wrappers
-  const PIECE_IMAGES = {
-    TS1097: "TS1097-piece.jpg",
-    TS831:  "TS831-piece.jpg",
-    TS899:  "TS899-piece.jpg",
-    TS911:  "TS911-piece.jpg",
-    TS1291: "TS1291-piece.jpg",
-    TS1178: "TS1178-piece.jpg",
-    TS832:  "TS832-piece.jpg",
+  // Authentic real Nestlé Japan individual mini wrapper photos
+  const MINI_IMAGES = {
+    TS1097: "TS1097-mini.jpg",
+    TS831:  "TS831-mini.jpg",
+    TS899:  "TS899-mini.jpg",
+    TS911:  "TS911-mini.jpg",
+    TS1291: "TS1291-mini.jpg",
+    TS1178: "TS1178-mini.jpg",
+    TS832:  "TS832-mini.jpg",
   };
 
-  const PACK = 999;         // $9.99 per full bag (9-11 mini pieces)
-  const FREE_AT = 4900;     // Free US shipping at $49+ (5+ bags)
-  const SAMPLER_SKUS = ["TS899", "TS911", "TS831", "TS1097", "TS1291"];
+  const PIECE = 199;        // $1.99 per individual ~2-inch mini piece
+  const MIX_N = 25;         // 25+ pieces unlocks 10% off + Free US shipping
+  const MIX_OFF = 0.10;     // 10% off
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const money = c => "$" + (c / 100).toFixed(2);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const img = (url, w) => url.startsWith("http") ? url + (url.includes("?") ? "&" : "?") + "width=" + w : url;
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
 
-  let bag = store.get("se.bag", {}); // { [sku]: qty }
+  let bag = store.get("se.mini.bag", {}); // { [sku]: qty }
 
   const qty = sku => bag[sku] || 0;
   const per = p => p.pieces || 10;
-  const bagPhoto = p => img(p.images[0], 480);
-  const piecePhoto = p => PIECE_IMAGES[p.sku] || bagPhoto(p);
+  const cap = p => p.available * per(p);
+  const miniPhoto = p => MINI_IMAGES[p.sku] || p.images[0];
 
   function canAdd(sku) {
     const p = BY.get(sku);
-    return Boolean(p && p.available > 0 && qty(sku) + 1 <= p.available);
+    return Boolean(p && p.available > 0 && qty(sku) + 1 <= cap(p));
   }
 
   function clampBagToStock() {
     for (const sku of Object.keys(bag)) {
       const p = BY.get(sku);
       if (!p || p.available <= 0) { delete bag[sku]; continue; }
-      if (bag[sku] > p.available) bag[sku] = p.available;
+      if (bag[sku] > cap(p)) bag[sku] = cap(p);
       if (bag[sku] <= 0) delete bag[sku];
     }
-    store.set("se.bag", bag);
+    store.set("se.mini.bag", bag);
   }
   clampBagToStock();
 
   const lines = () => Object.entries(bag)
     .map(([sku, q]) => ({ sku, q, p: BY.get(sku) }))
     .filter(l => l.p && l.q > 0);
-  const bagCount = () => lines().reduce((a, l) => a + l.q, 0);
-  const subtotal = () => bagCount() * PACK;
-  const freeShipping = () => subtotal() >= FREE_AT;
+  const pieceCount = () => lines().reduce((a, l) => a + l.q, 0);
+  const subtotal = () => pieceCount() * PIECE;
+  const discount = () => { const n = pieceCount(); return n >= MIX_N ? Math.round(n * PIECE * MIX_OFF) : 0; };
+  const netTotal = () => Math.max(0, subtotal() - discount());
+  const freeShipping = () => pieceCount() >= MIX_N;
 
   function postage() {
-    const sub = subtotal();
-    if (sub <= 0) return "—";
-    if (sub >= FREE_AT) return "FREE";
-    return sub < 1500 ? "$8.49" : "$7.99 – $11.99";
+    const n = pieceCount();
+    if (n <= 0) return "—";
+    if (n >= MIX_N) return "FREE";
+    return netTotal() < 1500 ? "$8.49" : "$7.99";
   }
 
   // Attribution & Meta Pixel
@@ -109,9 +110,9 @@
     const eventID = extra.eventID || makeEventId("se");
     const data = p ? {
       content_type: "product",
-      content_ids: [sku],
-      content_name: p.name + " (Full Bag)",
-      value: (PACK * n) / 100,
+      content_ids: [sku + "-PIECE"],
+      content_name: p.name + " (1 mini piece)",
+      value: (PIECE * n) / 100,
       currency: "USD",
     } : {
       content_type: "product",
@@ -138,13 +139,9 @@
   function cardHTML(p) {
     const out = p.available <= 0;
     const q = qty(p.sku);
-    const hasPieceShot = Boolean(PIECE_IMAGES[p.sku]);
-
-    let badge = "";
-    if (out) badge = `<span class="pill-badge pill-badge--out">Sold out</span>`;
-    else if (p.available < 10) badge = `<span class="pill-badge pill-badge--low">Only ${p.available} left</span>`;
-    else badge = `<span class="pill-badge">${per(p)} mini pcs</span>`;
-
+    const badge = out
+      ? `<span class="pill-badge pill-badge--out">Sold out</span>`
+      : `<span class="pill-badge">~2" mini piece</span>`;
     const collab = !out && p.edition === "Collab"
       ? `<span class="pill-badge pill-badge--collab">Limited</span>`
       : "";
@@ -158,23 +155,22 @@
             <button type="button" data-add="${esc(p.sku)}" aria-label="Add one more" ${canAdd(p.sku) ? "" : "disabled"}>+</button>
           </div>`
         : `<button type="button" class="btn btn--add" data-add="${esc(p.sku)}">
-            + Add Bag · $9.99
+            + Add 1 Piece · $1.99
           </button>`;
     }
 
     return `
       <article class="card${out ? " card--out" : ""}">
-        <button type="button" class="card__media" data-qv="${esc(p.sku)}" aria-label="View ${esc(p.name)} bag and 2-inch piece">
+        <button type="button" class="card__media" data-qv="${esc(p.sku)}" aria-label="View ${esc(p.name)} mini piece">
           ${badge}${collab}
-          <img src="${bagPhoto(p)}" alt="${esc(p.name)} full bag" loading="lazy">
-          ${hasPieceShot && !out ? `<img class="piece-pip" src="${piecePhoto(p)}" alt="" aria-hidden="true">` : ""}
+          <img src="${miniPhoto(p)}" alt="${esc(p.name)} individual mini piece" loading="lazy">
         </button>
         <div class="card__body">
           <div class="card__head">
             <h3 class="card__title">${esc(p.name)}</h3>
-            <span class="card__price">$9.99</span>
+            <span class="card__price">$1.99</span>
           </div>
-          <div class="card__meta">${per(p)} sealed ~2" mini bars · ${esc(p.country || "Japan")}</div>
+          <div class="card__meta">1 sealed ~2" mini bar · ${esc(p.country || "Japan")}</div>
           <p class="card__blurb">${esc(p.blurb)}</p>
           <div class="card__action">${action}</div>
         </div>
@@ -199,46 +195,56 @@
     const wrap = $("[data-soldout-wrap]");
     if (wrap) wrap.hidden = soldOut.length === 0;
 
-    // Free shipping banner
-    const sub = subtotal();
-    const unlocked = freeShipping();
-    const banner = $("[data-ship-banner]");
-    if (banner) banner.classList.toggle("is-full", unlocked);
-    const badge = $("[data-ship-badge]");
+    // 25-piece banner
+    const n = pieceCount();
+    const full = n >= MIX_N;
+    const banner = $("[data-mix-banner]");
+    if (banner) banner.classList.toggle("is-full", full);
+    const badge = $("[data-mix-badge]");
     if (badge) {
-      badge.textContent = unlocked ? "Free US Shipping Unlocked!" : `${money(Math.max(0, FREE_AT - sub))} to Free US Shipping`;
-      badge.classList.toggle("is-full", unlocked);
+      badge.textContent = full ? "10% Off + Free Shipping Unlocked!" : `${n} / ${MIX_N} for 10% off + Free Shipping`;
+      badge.classList.toggle("is-full", full);
     }
-    const bar = $("[data-ship-bar]");
-    if (bar) bar.style.width = Math.min(100, (sub / FREE_AT) * 100) + "%";
-    const clearBtn = $("[data-clear-bag]");
-    if (clearBtn) clearBtn.hidden = bagCount() === 0;
+    const bar = $("[data-mix-bar]");
+    if (bar) bar.style.width = Math.min(100, (n / MIX_N) * 100) + "%";
+    const status = $("[data-mix-status]");
+    if (status) {
+      status.textContent = n === 0
+        ? "Every piece is one individually wrapped ~2-inch (5 cm) mini bar. Add 25+ pieces to unlock 10% off + Free US Shipping."
+        : full
+          ? `${n} pieces in your bag — 10% off and Free US Shipping are unlocked!`
+          : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} to unlock 10% off + Free US Shipping.`;
+    }
+    const clearBtn = $("[data-clear-mix]");
+    if (clearBtn) clearBtn.hidden = n === 0;
   }
 
   function renderBagAndDock() {
     const ls = lines();
-    const n = bagCount();
+    const n = pieceCount();
     const sub = subtotal();
+    const off = discount();
+    const net = netTotal();
     const unlocked = freeShipping();
 
     $$("[data-bag-count]").forEach(el => el.textContent = n);
-    $$("[data-nav-total]").forEach(el => el.textContent = money(sub));
+    $$("[data-nav-total]").forEach(el => el.textContent = money(net));
 
     // Sticky bottom dock
     const dock = $("[data-dock]");
     if (dock) {
       dock.hidden = n === 0;
       const dc = $("[data-dock-count]");
-      if (dc) dc.textContent = `${n} ${n === 1 ? "bag" : "bags"} · ${money(sub)}`;
+      if (dc) dc.textContent = `${n} ${n === 1 ? "piece" : "pieces"} · ${money(net)}`;
       const ds = $("[data-dock-ship]");
       if (ds) {
         ds.classList.toggle("is-free", unlocked);
         ds.textContent = unlocked
-          ? "FREE US shipping unlocked!"
-          : `Add ${money(FREE_AT - sub)} for Free US Shipping`;
+          ? "10% off + FREE US shipping unlocked!"
+          : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} for 10% off + Free US shipping`;
       }
       const cta = $("[data-dock-cta]");
-      if (cta) cta.textContent = `Checkout · ${money(sub)}`;
+      if (cta) cta.textContent = `Checkout · ${money(net)}`;
     }
 
     // Drawer meter
@@ -246,9 +252,9 @@
     const mf = $("[data-meter-fill]");
     if (ml && mf) {
       ml.textContent = unlocked
-        ? "FREE US shipping unlocked!"
-        : `Add ${money(FREE_AT - sub)} more for Free US Shipping`;
-      mf.style.width = Math.min(100, (sub / FREE_AT) * 100) + "%";
+        ? `10% off (−${money(off)}) + FREE US shipping unlocked!`
+        : `Add ${MIX_N - n} more ${MIX_N - n === 1 ? "piece" : "pieces"} for 10% off + Free US shipping`;
+      mf.style.width = Math.min(100, (n / MIX_N) * 100) + "%";
     }
 
     // Drawer lines
@@ -259,10 +265,10 @@
       ul.hidden = ls.length === 0;
       ul.innerHTML = ls.map(l => `
         <li class="bag-line">
-          <img src="${bagPhoto(l.p)}" alt="${esc(l.p.name)}">
+          <img src="${miniPhoto(l.p)}" alt="${esc(l.p.name)}">
           <div>
             <div class="bag-line__name">${esc(l.p.name)}</div>
-            <div class="bag-line__kind">Full Bag (${per(l.p)} mini pcs) · $9.99</div>
+            <div class="bag-line__kind">~2" mini piece · $1.99 each</div>
           </div>
           <div class="bag-line__ctrl">
             <button type="button" data-dec="${esc(l.sku)}" aria-label="Decrease">−</button>
@@ -274,6 +280,8 @@
     }
 
     $("[data-subtotal]").textContent = money(sub);
+    $("[data-discount-row]").hidden = off <= 0;
+    $("[data-discount]").textContent = "−" + money(off);
     $("[data-postage]").textContent = postage();
 
     const coBtn = $("[data-checkout]");
@@ -281,50 +289,53 @@
       coBtn.disabled = n === 0 || Boolean(coBtn.dataset.busy);
       const label = $("[data-checkout-label]");
       if (label && !coBtn.dataset.busy) {
-        label.textContent = n > 0 ? `Proceed to Shopify Checkout · ${money(sub)}` : "Proceed to Shopify Checkout";
+        label.textContent = n > 0 ? `Proceed to Shopify Checkout · ${money(net)}` : "Proceed to Shopify Checkout";
       }
     }
   }
 
   function refreshAll() {
-    store.set("se.bag", bag);
+    store.set("se.mini.bag", bag);
     renderProducts();
     renderBagAndDock();
   }
 
-  function addBag(sku) {
+  function addPiece(sku) {
     if (!canAdd(sku)) { showToast("Max available stock in bag"); return; }
     bag[sku] = (bag[sku] || 0) + 1;
     const p = BY.get(sku);
     track("AddToCart", sku, 1);
     refreshAll();
-    if (p) showToast(`Added ${p.name} Full Bag`);
+    if (p) showToast(`Added ${p.name} (1 mini piece)`);
   }
 
-  function decBag(sku) {
+  function decPiece(sku) {
     if (!bag[sku]) return;
     if (--bag[sku] <= 0) delete bag[sku];
     refreshAll();
   }
 
-  function addSampler() {
+  function addMysteryBox() {
+    const inStock = CAT.filter(p => p.available > 0);
+    if (!inStock.length) return;
     let added = 0;
-    const skus = [];
-    for (const sku of SAMPLER_SKUS) {
-      if (canAdd(sku)) {
-        bag[sku] = (bag[sku] || 0) + 1;
+    let i = 0;
+    while (added < MIX_N && i < 200) {
+      const p = inStock[i % inStock.length];
+      i++;
+      if (canAdd(p.sku)) {
+        bag[p.sku] = (bag[p.sku] || 0) + 1;
         added++;
-        skus.push(sku);
       }
     }
     if (added > 0) {
       track("AddToCart", null, added, {
-        content_ids: skus,
-        value: (added * PACK) / 100,
+        content_ids: inStock.map(p => p.sku + "-PIECE"),
+        value: Math.round(added * PIECE * (1 - MIX_OFF)) / 100,
         num_items: added,
       });
       refreshAll();
-      showToast("5-Bag Exotic Sampler added — Free US Shipping unlocked!");
+      showToast("25-Piece Mystery Box added — 10% off + Free Shipping!");
     }
   }
 
@@ -349,20 +360,14 @@
     const out = p.available <= 0;
     const body = $("[data-modal-body]");
     body.innerHTML = `
-      <div class="qv__grid">
-        <div class="qv__img">
-          <img src="${bagPhoto(p)}" alt="${esc(p.name)} full bag">
-          <span>Full Bag (${per(p)} mini pcs) · $9.99</span>
-        </div>
-        <div class="qv__img">
-          <img src="${piecePhoto(p)}" alt="${esc(p.name)} 2-inch mini piece">
-          <span>Inside: ~2-inch (5 cm) individually wrapped mini bar</span>
-        </div>
+      <div class="qv__img">
+        <img src="${miniPhoto(p)}" alt="${esc(p.name)} 2-inch single piece">
+        <span>Actual ~2-inch (5 cm) individually wrapped mini bar · $1.99 each</span>
       </div>
       <h2 class="qv__title" id="qv-title">${esc(p.name)}</h2>
       <p class="qv__blurb">${esc(p.blurb)}</p>
       ${out ? `<div class="soldout-pill">Currently sold out</div>` : `
-        <button type="button" class="btn btn--add btn--lg" data-add="${esc(p.sku)}">+ Add Full Bag · $9.99</button>
+        <button type="button" class="btn btn--add btn--lg" data-add="${esc(p.sku)}">+ Add 1 Mini Piece · $1.99</button>
       `}
     `;
     $("#quickview").hidden = false;
@@ -381,10 +386,10 @@
     const alertBox = $("[data-checkout-alert]");
     if (alertBox) { alertBox.hidden = true; alertBox.textContent = ""; }
 
-    const eventId = track("InitiateCheckout", null, bagCount(), {
-      content_ids: ls.map(l => l.sku),
-      value: subtotal() / 100,
-      num_items: bagCount(),
+    const eventId = track("InitiateCheckout", null, pieceCount(), {
+      content_ids: ls.map(l => l.sku + "-PIECE"),
+      value: netTotal() / 100,
+      num_items: pieceCount(),
     });
 
     if (coBtn) coBtn.dataset.busy = "1";
@@ -407,37 +412,47 @@
 
     try {
       if (cfg.storefrontToken && cfg.shopDomain) {
-        const sfLines = ls
-          .filter(l => l.p.wpPackVariantGid)
-          .map(l => ({ merchandiseId: l.p.wpPackVariantGid, quantity: l.q }));
-
-        if (sfLines.length > 0) {
-          const attrs = [
-            { key: "source", value: "wafer-passport" },
-            { key: "brand", value: "snap-exotics" },
-            ...(attribution.fbp ? [{ key: "wp_fbp", value: attribution.fbp }] : []),
-            ...(attribution.fbc ? [{ key: "wp_fbc", value: attribution.fbc }] : []),
-            ...(attribution.eventId ? [{ key: "wp_event_id", value: attribution.eventId }] : []),
-            ...(attribution.utmSource ? [{ key: "utm_source", value: attribution.utmSource }] : []),
-            ...(attribution.utmMedium ? [{ key: "utm_medium", value: attribution.utmMedium }] : []),
-            ...(attribution.utmCampaign ? [{ key: "utm_campaign", value: attribution.utmCampaign }] : []),
-            ...(attribution.utmContent ? [{ key: "utm_content", value: attribution.utmContent }] : []),
-          ];
-          const sfRes = await fetch(`https://${cfg.shopDomain}/api/${cfg.apiVersion || "2025-10"}/graphql.json`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Shopify-Storefront-Access-Token": cfg.storefrontToken,
-            },
-            body: JSON.stringify({
-              query: `mutation CartCreate($input: CartInput!) { cartCreate(input: $input) { cart { id checkoutUrl } userErrors { message } } }`,
-              variables: { input: { lines: sfLines, attributes: attrs } },
-            }),
-          });
-          const sfData = await sfRes.json();
-          const url = sfData?.data?.cartCreate?.cart?.checkoutUrl;
-          if (url) { location.href = url; return; }
+        const missing = [];
+        const sfLines = [];
+        for (const l of ls) {
+          if (!l.p.wpPieceVariantGid) missing.push(l.p.name);
+          else sfLines.push({ merchandiseId: l.p.wpPieceVariantGid, quantity: l.q });
         }
+
+        if (missing.length > 0) {
+          openBag();
+          if (alertBox) {
+            alertBox.textContent = "Single-piece checkout activates as soon as loose-piece SKUs finish warehouse English labeling & best-by logging in Shopify.";
+            alertBox.hidden = false;
+          }
+          return;
+        }
+
+        const attrs = [
+          { key: "source", value: "wafer-passport" },
+          { key: "brand", value: "snap-exotics" },
+          ...(attribution.fbp ? [{ key: "wp_fbp", value: attribution.fbp }] : []),
+          ...(attribution.fbc ? [{ key: "wp_fbc", value: attribution.fbc }] : []),
+          ...(attribution.eventId ? [{ key: "wp_event_id", value: attribution.eventId }] : []),
+          ...(attribution.utmSource ? [{ key: "utm_source", value: attribution.utmSource }] : []),
+          ...(attribution.utmMedium ? [{ key: "utm_medium", value: attribution.utmMedium }] : []),
+          ...(attribution.utmCampaign ? [{ key: "utm_campaign", value: attribution.utmCampaign }] : []),
+          ...(attribution.utmContent ? [{ key: "utm_content", value: attribution.utmContent }] : []),
+        ];
+        const sfRes = await fetch(`https://${cfg.shopDomain}/api/${cfg.apiVersion || "2025-10"}/graphql.json`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Shopify-Storefront-Access-Token": cfg.storefrontToken,
+          },
+          body: JSON.stringify({
+            query: `mutation CartCreate($input: CartInput!) { cartCreate(input: $input) { cart { id checkoutUrl } userErrors { message } } }`,
+            variables: { input: { lines: sfLines, attributes: attrs } },
+          }),
+        });
+        const sfData = await sfRes.json();
+        const url = sfData?.data?.cartCreate?.cart?.checkoutUrl;
+        if (url) { location.href = url; return; }
       }
 
       openBag();
@@ -460,14 +475,14 @@
 
   document.addEventListener("click", e => {
     const addBtn = e.target.closest("[data-add]");
-    if (addBtn) { addBag(addBtn.dataset.add); return; }
+    if (addBtn) { addPiece(addBtn.dataset.add); return; }
 
     const decBtn = e.target.closest("[data-dec]");
-    if (decBtn) { decBag(decBtn.dataset.dec); return; }
+    if (decBtn) { decPiece(decBtn.dataset.dec); return; }
 
-    if (e.target.closest("[data-add-sampler]")) { addSampler(); return; }
+    if (e.target.closest("[data-add-mystery]")) { addMysteryBox(); return; }
 
-    if (e.target.closest("[data-clear-bag]")) {
+    if (e.target.closest("[data-clear-mix]")) {
       bag = {};
       refreshAll();
       return;
