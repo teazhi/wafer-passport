@@ -1,17 +1,4 @@
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Figtree";
-  src: url("assets/fonts/figtree-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* Fonts loaded via Google Fonts in index.html (Bricolage Grotesque + Figtree) */
 
 :root {
   --bg: #faf8f5;
